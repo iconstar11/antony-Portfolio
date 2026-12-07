@@ -28,6 +28,18 @@ export type CaseStudy = {
   /** Short figure caption shown under the chart. */
   caption: string;
   links: Link[];
+  /** Optional: shown next to the eyebrow, e.g. "Zindi Beginner Track · Nov 2026". */
+  context?: string;
+  /** Optional: marks the project as a competition entry (badge in the heading). */
+  competition?: { platform: string; track?: string; status: string };
+  /** Optional: topic tags shown under the title. */
+  tags?: string[];
+  /** Optional: numbered steps describing what I did. */
+  approach?: string[];
+  /** Optional: one-line outcome (scores, rank). */
+  result?: string;
+  /** Optional: what I learned. */
+  lessons?: string[];
 };
 
 export type Project = {
@@ -161,27 +173,50 @@ export const site = {
   /** Data case studies, shown first in Projects. */
   caseStudies: [
     {
-      title: "Football Transfers Analysis",
+      title: "Financial Stress Prediction",
+      competition: {
+        platform: "Zindi",
+        track: "Beginner Track · Nov 2026",
+        // Update after it closes, e.g. "Final rank: 42 / 500".
+        status: "Ongoing · closes 28 Dec 2026",
+      },
+      tags: ["Machine Learning", "Data Science", "Python"],
       problem:
-        "TODO: The business question. E.g. which player attributes actually drive transfer fees, and where are clubs overpaying?",
+        "Predict the probability that a mobile money customer faces liquidity stress in the next 30 days, using six months of their transaction history. Scored as 60% Log Loss + 40% ROC-AUC.",
       dataset: {
-        name: "TODO: Dataset name (e.g. Transfermarkt transfers 2015–2024)",
-        source: "TODO: Source",
+        name: "Zindi Financial Stress Prediction: 40,000 training rows, 189 features",
+        source: "Zindi",
         href: "",
       },
-      tools: ["Excel", "Pivot tables", "TODO: more"],
+      tools: ["Python", "pandas", "LightGBM", "scikit-learn", "SciPy", "Google Colab"],
+      approach: [
+        "Started from Zindi's logistic regression starter notebook and fixed data issues, such as rows with missing targets.",
+        "Switched to LightGBM with 5-fold cross-validation and early stopping.",
+        "Built 118 trend features: monthly averages, volatility, recent-vs-past change, and money-in vs money-out ratio.",
+        "Looked closely at how the data was laid out and found hidden structure (see insight 01).",
+        "Moved to customer-grouped validation (StratifiedGroupKFold) so the same customer never sits in both train and validation folds.",
+        "Calibrated predictions per month to the known 15% base rate with a logit shift.",
+      ],
       insights: [
-        "TODO: Insight 1. Lead with a number (e.g. fees for 21–24 year-olds rose X% vs. Y%).",
-        "TODO: Insight 2",
-        "TODO: Insight 3 (optional)",
+        "Each customer appears as 4 consecutive monthly rows in train and 3 in test, with exactly 15% stress rate per month. I confirmed this by checking that age and gender stay consistent across each customer's rows.",
+        "Grouping validation folds by customer removed leakage I hadn't noticed before, so my local scores became an honest estimate instead of an optimistic one.",
+        "Shifting each month's predictions to the 15% base rate improved validation Log Loss from 0.2718 to 0.2701, with ROC-AUC at 0.888.",
       ],
-      image: "placeholder-football.png",
-      imageAlt: "TODO: Describe what the chart shows, e.g. scatter plot of transfer fee vs. player age.",
-      caption: "TODO: Chart caption",
-      links: [
-        { label: "GitHub", href: "TODO" },
-        { label: "Workbook", href: "TODO" },
+      result:
+        "First public leaderboard score: 0.688 (Log Loss 0.267, AUC 0.893). Final rank: TODO: fill in after the challenge closes on 28 Dec 2026",
+      lessons: [
+        "Understand the structure of the data before tuning models.",
+        "Validate honestly: a leaky validation split gives scores you can't trust.",
+        "Calibration matters a lot when the metric is Log Loss.",
+        "Read public write-ups from past editions of a competition. They teach a lot.",
       ],
+      image: "financial-stress-data-structure.png",
+      imageAlt:
+        "Diagram of the data layout. In train, each customer is 4 consecutive monthly rows; in test, 3 rows. Every train month has exactly 15% of customers in stress. A side panel notes the response: customer-grouped cross-validation and calibrating each month to 15%, which moved Log Loss from 0.2718 to 0.2701.",
+      caption: "The hidden structure: one customer spans several monthly rows, with a fixed 15% stress rate each month.",
+      // TODO: add GitHub repo link after the challenge closes (28 Dec 2026).
+      // Zindi rules forbid sharing code outside the platform until then.
+      links: [],
     },
     {
       title: "Real Estate Market Analysis",
@@ -214,8 +249,8 @@ export const site = {
       title: "Nestly",
       tagline: "Property websites for short-stays",
       description:
-        "A platform that gives short-stay hosts their own property website. TODO: one line on scale/impact (e.g. number of properties, bookings).",
-      tools: ["TODO: stack"],
+        "A service that gives short-stay hosts across Africa their own mobile-friendly property website, so guests can find them on Google and enquire directly on WhatsApp instead of paying commission to booking platforms. Sold as a one-time package; the Premium tier adds an availability calendar and M-Pesa deposits paid straight to the host's own Till or Paybill.",
+      tools: ["React", "Vite", "M-Pesa", "WhatsApp", "SEO"],
       links: [{ label: "nestlyafrica.cloud", href: "https://nestlyafrica.cloud" }],
     },
     {
@@ -224,7 +259,7 @@ export const site = {
       description:
         "Python pipelines that transcribe long-form video with OpenAI Whisper, align segments to the millisecond, and cut shorts with FFmpeg. Jobs are tracked in SQLite with error logging and recovery, so interrupted batches lose no data.",
       tools: ["Python", "FFmpeg", "Whisper API", "SQLite", "SQLAlchemy"],
-      links: [{ label: "GitHub", href: "TODO" }],
+      links: [{ label: "GitHub", href: "https://github.com/iconstar11/VideoToClips" }],
     },
   ] satisfies Project[],
 
@@ -303,9 +338,9 @@ export const site = {
       href: "",
     },
     {
-      name: "Microsoft Excel: Data Modeling, Lookups & Pivot Tables",
-      issuer: "TODO: issuer",
-      date: "TODO: date",
+      name: "MS Excel 2016 (Advanced)",
+      issuer: "StudySection",
+      date: "Apr 2022",
       status: "completed",
       href: "",
     },
@@ -326,13 +361,13 @@ export const site = {
         name: "Raw Anatomy",
         handle: "@RawAnatomy_1",
         href: "https://www.youtube.com/@RawAnatomy_1",
-        description: "Anatomy and fitness shorts. TODO: confirm or refine this line.",
+        description: "Anatomy and fitness shorts.",
       },
       {
         name: "Ascend Daily Elevate",
         handle: "@ascend_daily_elevate",
         href: "https://www.youtube.com/@ascend_daily_elevate",
-        description: "TODO: One-line description of the channel.",
+        description: "Tech and computer science videos.",
       },
     ] satisfies Channel[],
   },

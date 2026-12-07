@@ -22,6 +22,7 @@ const headingId = `cs-${index + 1}`;
 ---
 <article class="cs card" aria-labelledby={headingId}>
   <figure class="chart">
+    <div class="chart-inner">
     <Picture
       src={img}
       alt={study.imageAlt.replace(/^TODO:?\s*/, "")}
@@ -31,11 +32,26 @@ const headingId = `cs-${index + 1}`;
       class="img"
     />
     <figcaption class="mono"><span class="fig">Fig. {fig}</span> <Text value={study.caption} /></figcaption>
+    </div>
   </figure>
 
   <div class="body">
-    <p class="eyebrow">Case study · {pad2(index + 1)}</p>
+    <p class="eyebrow">Case study · {pad2(index + 1)}{study.context && <span class="ctx"> · {study.context}</span>}</p>
+    {study.competition && (
+      <p class="comp mono">
+        <span class="comp-label"><span aria-hidden="true">◆</span> Competition</span>
+        <span class="comp-text">
+          {study.competition.platform}{study.competition.track && ` · ${study.competition.track}`}
+        </span>
+        <span class="comp-status">{study.competition.status}</span>
+      </p>
+    )}
     <h3 id={headingId}>{study.title}</h3>
+    {study.tags && study.tags.length > 0 && (
+      <ul class="tags" aria-label="Tags">
+        {study.tags.map((t) => <li class="tag mono">{t}</li>)}
+      </ul>
+    )}
 
     <dl class="meta">
       <div><dt>Problem</dt><dd><Text value={study.problem} /></dd></div>
@@ -58,6 +74,15 @@ const headingId = `cs-${index + 1}`;
       </div>
     </dl>
 
+    {study.approach && study.approach.length > 0 && (
+      <>
+        <h4 class="eyebrow ins-title">What I did</h4>
+        <ol class="steps">
+          {study.approach.map((a) => <li><Text value={a} /></li>)}
+        </ol>
+      </>
+    )}
+
     <h4 class="eyebrow ins-title">Key insights</h4>
     <ol class="insights">
       {study.insights.map((i, n) => (
@@ -65,12 +90,25 @@ const headingId = `cs-${index + 1}`;
       ))}
     </ol>
 
-    <LinkList links={study.links} context={study.title} />
+    {study.result && (
+      <p class="result"><span class="result-label mono">Result</span> <Text value={study.result} /></p>
+    )}
+
+    {study.lessons && study.lessons.length > 0 && (
+      <>
+        <h4 class="eyebrow ins-title">Lessons</h4>
+        <ul class="lessons">
+          {study.lessons.map((l) => <li><Text value={l} /></li>)}
+        </ul>
+      </>
+    )}
+
+    {study.links.length > 0 && <LinkList links={study.links} context={study.title} />}
   </div>
 </article>
 
 <style>
-  .cs { display: grid; overflow: hidden; }
+  .cs { display: grid; overflow: clip; }
   .chart { margin: 0; background: var(--surface-2); border-bottom: 1px solid var(--border); }
   .chart :global(.img) { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
   .chart :global(picture) { display: block; }
@@ -92,11 +130,32 @@ const headingId = `cs-${index + 1}`;
     border-left: 3px solid var(--highlight);
     border-radius: 0 var(--radius) var(--radius) 0;
   }
+  .ctx { color: var(--muted); }
+  .comp {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-s);
+    justify-self: start; font-size: var(--step--1);
+    padding: 0.35em 0.8em; border-radius: var(--radius);
+    background: var(--highlight-soft); border: 1px solid var(--highlight);
+  }
+  .comp-label { color: var(--highlight); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+  .comp-text { color: var(--text); }
+  .comp-status { color: var(--muted); flex-basis: 100%; }
+  .tags { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-xs); list-style: none; margin-top: calc(var(--space-xs) * -1); }
+  .tag {
+    font-size: var(--step--1); color: var(--signal);
+    padding: 0.1em 0.6em; border: 1px solid var(--signal); border-radius: 999px;
+  }
+  .steps { display: grid; gap: var(--space-2xs); padding-left: 1.4em; color: var(--muted); }
+  .steps li::marker { font-family: var(--font-mono); color: var(--signal); }
+  .result { padding: var(--space-s) var(--space-m); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+  .result-label { color: var(--signal); font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.06em; margin-right: 0.4em; }
+  .lessons { display: grid; gap: var(--space-2xs); padding-left: 1.2em; color: var(--muted); }
   .num { color: var(--highlight); font-weight: 700; font-size: var(--step--1); padding-top: 0.2em; }
 
   @media (min-width: 64rem) {
     .cs { grid-template-columns: 1.1fr 1fr; }
-    .chart { border-bottom: 0; border-right: 1px solid var(--border); display: flex; flex-direction: column; justify-content: center; }
+    .chart { border-bottom: 0; border-right: 1px solid var(--border); }
+    .chart-inner { position: sticky; top: 4.5rem; }
     .body { padding: var(--space-xl); }
   }
 </style>
